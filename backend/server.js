@@ -8,24 +8,46 @@ import productRouter from './routes/productRoute.js'
 import cartRouter from './routes/cartRoute.js'
 import orderRouter from './routes/orderRoute.js'
 
-//app config
+// Initialize express
 const app = express()
-const port = process.env.PORT || 4000
-connectDB()
+
+// Configure cloudinary
 connectCloudinary()
 
-//middlewares
+// Middleware
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true
+}));
 
-// api endpoints
+// Connect database before processing requests
+app.use(async (res, req, next)=> {
+    try{
+        await connectDB();
+        next();
+    }catch (error){
+        console.error("Database connection failed:", error);
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed"
+        });
+    }
+})
+
+// API routes
 app.use('/api/user',userRouter)
 app.use('/api/product',productRouter)
 app.use('/api/cart',cartRouter)
 app.use('/api/order',orderRouter)
 
+// Health check
 app.get('/', (req,res)=>{
-    res.send("API Working")
+    res.status(200).json({
+        success: true,
+        message: 'E-commerce API is running'
+    })
 })
 
-app.listen(port, ()=> console.log('Server started on PORT : '+ port))
+// Export Express app for Vercel
+export default app;
