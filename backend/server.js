@@ -17,12 +17,12 @@ connectCloudinary()
 // Middleware
 app.use(express.json())
 app.use(cors({
-    origin: process.env.FRONTEND_URL,
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true
 }));
 
 // Connect database before processing requests
-app.use(async (res, req, next)=> {
+app.use(async (req, res, next)=> {
     try{
         await connectDB();
         next();
@@ -47,7 +47,16 @@ app.get('/', (req,res)=>{
         success: true,
         message: 'E-commerce API is running'
     })
-})
+});
+
+// Start local server
+if (!process.env.VERCEL){
+    const port = process.env.PORT || 4000;
+
+    app.listen(port, () => {
+        console.log(`Server started on PORT: ${port}`)
+    })
+}
 
 // Export Express app for Vercel
 export default app;
